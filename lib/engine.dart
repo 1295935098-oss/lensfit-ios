@@ -622,7 +622,10 @@ class Engine {
 
     pool.sort((a, b) {
       final o = overlap(b, lens).compareTo(overlap(a, lens));
-      return o != 0 ? o : a.priceRef.compareTo(b.priceRef);
+      if (o != 0) return o;
+      if (a.priceRef != b.priceRef) return a.priceRef.compareTo(b.priceRef);
+      // 并列时用 id 兜底，保证与网页版输出完全一致（Dart 的 List.sort 不保证稳定）
+      return a.id.compareTo(b.id);
     });
     final take = pool.take(3).toList();
     if (take.isEmpty) {
