@@ -55,3 +55,29 @@ App 本身不联网、不自动更新。有新版本时：
 ## 数据存放在哪
 
 「我的机身 / 我的镜头 / 收藏」存在 App 沙盒的 `NSUserDefaults` 里，卸载 App 会一起删掉；覆盖安装则保留。
+
+---
+
+## 签名前先体检这个 IPA
+
+```bash
+python3 tool/verify_ipa.py LensFit-unsigned.ipa --gear assets/data/gear.json
+```
+
+会检查：Payload 结构、Info.plist、Bundle ID、版本、最低系统、可执行文件是不是 arm64、
+`gear.json` 是否真的打包进去（并和源文件逐字节比对）、Flutter.framework 是否齐全、
+以及签名状态。全绿再拿去签，省得签完装到手机才发现包里没数据。
+
+当前这个包的结果：14 项检查，0 错误，1 警告（见下）。
+
+### 关于那条警告：嵌套 framework 带 ad-hoc 签名
+
+Flutter 的 `App.framework` / `Flutter.framework` / `objective_c.framework` 里带有 Xcode 生成的
+ad-hoc 签名（`_CodeSignature/CodeResources`）。这是正常的，但**签名工具必须把嵌套 framework 一起重签**，
+否则装上去可能一打开就闪退（`invalid signature`）。
+
+- 爱思助手：正常情况会自动重签所有嵌套 bundle。
+- 如果它报签名失败或装完闪退：换 **Sideloadly** 或 **AltStore**（两者都会递归重签），
+  这两个工具同样支持免费 Apple ID，7 天有效。
+- 极端情况下需要先去掉旧签名再签，这一步要 macOS 的 `codesign --remove-signature`，
+  Windows 上做不了——换工具更省事。
