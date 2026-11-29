@@ -79,7 +79,7 @@ flutter test test/engine_test.dart                  # 逻辑
 flutter test test/golden_test.dart --update-goldens # 生成界面截图到 test/goldens/
 ```
 
-详细步骤与常见报错见 [docs/BUILD.md](docs/BUILD.md)。
+出 IPA 的步骤与报错见 [docs/BUILD.md](docs/BUILD.md)，装机与签名排错见 [docs/INSTALL.md](docs/INSTALL.md)。
 
 ## 出 IPA（无需 Mac）
 
