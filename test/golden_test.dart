@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -58,7 +59,12 @@ void main() {
   late AppState state;
 
   setUpAll(() async {
-    SharedPreferences.setMockInitialValues({});
+    // 预置一点「我的器材」，用来验证选择器的置顶分组与「我的」页
+    SharedPreferences.setMockInitialValues({
+      'lensfit.myg.gear.cameras': jsonEncode(['sony_a1']),
+      'lensfit.myg.gear.lenses': jsonEncode(['fe_2470_28gm2']),
+      'lensfit.favorites': jsonEncode(['sony_1224_4g']),
+    });
     await _loadCjkFont();
     final repo = await GearRepository.load();
     final store = await GearStore.load();
@@ -126,5 +132,9 @@ void main() {
 
   testWidgets('关于', (tester) async {
     await shot(tester, const AboutPage(), 'about');
+  });
+
+  testWidgets('选择器（我的置顶）', (tester) async {
+    await shot(tester, const LibraryPage(pickCamera: true), 'picker');
   });
 }

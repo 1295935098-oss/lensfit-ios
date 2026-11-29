@@ -245,6 +245,7 @@ class MatchPage extends StatefulWidget {
 class _MatchPageState extends State<MatchPage> {
   Adapter? _adapter;
   Teleconverter? _tele;
+  MacroConverter? _macro;
   bool _initAccessories = false;
 
   @override
@@ -263,9 +264,15 @@ class _MatchPageState extends State<MatchPage> {
     final result = engine.evaluate(
       widget.camera,
       widget.lens,
-      PickedAccessory(adapter: _adapter, teleconverter: _tele),
+      PickedAccessory(adapter: _adapter, teleconverter: _tele, macro: _macro),
     );
     final adapters = engine.adaptersBetween(widget.lens, widget.camera);
+    final teles = app.data.teles
+        .where((t) => widget.lens.mountIds.contains(t.mount))
+        .toList();
+    final macros = app.data.macros
+        .where((m) => widget.lens.mountIds.contains(m.mount))
+        .toList();
 
     return Scaffold(
       backgroundColor: p.bg,
@@ -324,6 +331,65 @@ class _MatchPageState extends State<MatchPage> {
                 ],
               ),
             ),
+          if (teles.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            LFCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('增距镜', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.textHi)),
+                  Text('只列同卡口型号；是否兼容这支镜头由引擎判断',
+                      style: TextStyle(fontSize: 11.5, color: p.textLo)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _pickChip(context, p, _tele == null, '不装增距镜',
+                          () => setState(() => _tele = null)),
+                      for (final t in teles)
+                        _pickChip(
+                          context,
+                          p,
+                          _tele?.id == t.id,
+                          '${t.display} ${t.magnification}',
+                          () => setState(() => _tele = t),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (macros.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            LFCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('近摄转换器',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: p.textHi)),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _pickChip(context, p, _macro == null, '不装',
+                          () => setState(() => _macro = null)),
+                      for (final m in macros)
+                        _pickChip(
+                          context,
+                          p,
+                          _macro?.id == m.id,
+                          '${m.display} · ${m.ratio}',
+                          () => setState(() => _macro = m),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           LFCard(
             child: Column(
@@ -417,6 +483,28 @@ class _MatchPageState extends State<MatchPage> {
             style: TextStyle(fontSize: 11.5, height: 1.5, color: p.textLo),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _pickChip(BuildContext context, LF p, bool active, String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: active ? p.accentSoft : p.card2,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: active ? p.accent : p.line),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12.5,
+            color: active ? p.accentDeep : p.textMid,
+            fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+          ),
+        ),
       ),
     );
   }

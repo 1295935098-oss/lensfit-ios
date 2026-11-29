@@ -114,29 +114,61 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
           BrandRow(brands: brands, selected: _brand, onSelect: (b) => setState(() => _brand = b)),
           const SizedBox(height: 6),
           Expanded(
-            child: _isCameraTab
-                ? ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-                    itemCount: cameras.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => _CameraTile(
-                      camera: cameras[i],
-                      onTap: () => _open(context, camera: cameras[i]),
-                    ),
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-                    itemCount: lenses.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => _LensTile(
-                      lens: lenses[i],
-                      onTap: () => _open(context, lens: lenses[i]),
-                    ),
-                  ),
+            child: Builder(builder: (ctx) {
+              final entries = _buildEntries(app, cameras, lenses);
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+                itemCount: entries.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                itemBuilder: (_, i) {
+                  final e = entries[i];
+                  if (e is String) {
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 6, left: 2, bottom: 2),
+                      child: Text(e, style: TextStyle(fontSize: 12.5, color: p.textLo)),
+                    );
+                  }
+                  if (e is Camera) {
+                    return _CameraTile(camera: e, onTap: () => _open(context, camera: e));
+                  }
+                  final l = e as Lens;
+                  return _LensTile(lens: l, onTap: () => _open(context, lens: l));
+                },
+              );
+            }),
           ),
         ],
       ),
     );
+  }
+
+  /// 选择器模式下把「我的机身 / 我的镜头」提到最前面（对应原版 PickCamera/PickLens）
+  List<Object> _buildEntries(AppState app, List<Camera> cameras, List<Lens> lenses) {
+    final picking = widget.pickCamera || widget.pickLens;
+    if (!picking) {
+      return _isCameraTab ? List<Object>.from(cameras) : List<Object>.from(lenses);
+    }
+    final out = <Object>[];
+    if (_isCameraTab) {
+      final my = cameras.where((c) => app.store.myCameras.contains(c.id)).toList();
+      final rest = cameras.where((c) => !app.store.myCameras.contains(c.id)).toList();
+      if (my.isNotEmpty) {
+        out.add('我的机身');
+        out.addAll(my);
+        if (rest.isNotEmpty) out.add('其他机身');
+      }
+      out.addAll(rest);
+    } else {
+      final my = lenses.where((l) => app.store.myLenses.contains(l.id)).toList();
+      final rest = lenses.where((l) => !app.store.myLenses.contains(l.id)).toList();
+      if (my.isNotEmpty) {
+        out.add('我的镜头');
+        out.addAll(my);
+        if (rest.isNotEmpty) out.add('其他镜头');
+      }
+      out.addAll(rest);
+    }
+    return out;
   }
 
   void _open(BuildContext context, {Camera? camera, Lens? lens}) {
