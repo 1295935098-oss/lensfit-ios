@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../version.dart';
 import 'guide_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -44,7 +45,7 @@ class AboutPage extends StatelessWidget {
                     style: TextStyle(
                         fontSize: 20, fontWeight: FontWeight.w800, color: p.textHi)),
                 const SizedBox(height: 4),
-                Text('版本 2.0.37 (237)',
+                Text('版本 $appVersion ($appBuild)',
                     style: TextStyle(fontSize: 12, color: p.textLo)),
               ],
             ),
