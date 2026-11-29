@@ -137,4 +137,12 @@ void main() {
   testWidgets('选择器（我的置顶）', (tester) async {
     await shot(tester, const LibraryPage(pickCamera: true), 'picker');
   });
+
+  testWidgets('库筛选面板（镜头）', (tester) async {
+    await shot(tester, const LibraryPage(initialTab: 1, initialFilterOpen: true), 'library_filter_lens');
+  });
+
+  testWidgets('库筛选面板（机身）', (tester) async {
+    await shot(tester, const LibraryPage(initialFilterOpen: true), 'library_filter_camera');
+  });
 }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'app.dart';
 import 'repo.dart';
+import 'ui/compare_page.dart';
 import 'ui/home.dart';
 import 'ui/library.dart';
 import 'ui/mygear.dart';
@@ -54,7 +55,7 @@ class RootShell extends StatefulWidget {
 class _RootShellState extends State<RootShell> {
   int _index = 0;
 
-  static const _pages = [HomePage(), LibraryPage(), MyGearPage()];
+  static const _pages = [HomePage(), LibraryPage(), ComparePage(), MyGearPage()];
 
   @override
   Widget build(BuildContext context) {
@@ -82,9 +83,13 @@ class _RootShellState extends State<RootShell> {
                 selectedIcon: Icon(Icons.grid_view, size: 22),
                 label: '器材库'),
             NavigationDestination(
-                icon: Icon(Icons.person_outline, size: 22),
-                selectedIcon: Icon(Icons.person, size: 22),
-                label: '我的'),
+                icon: Icon(Icons.compare_arrows, size: 22),
+                selectedIcon: Icon(Icons.compare_arrows, size: 22),
+                label: '对比'),
+            NavigationDestination(
+                icon: Icon(Icons.camera_outlined, size: 22),
+                selectedIcon: Icon(Icons.camera, size: 22),
+                label: '我的器材'),
           ],
         ),
       ),

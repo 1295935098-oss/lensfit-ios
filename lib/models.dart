@@ -10,6 +10,8 @@ class Meta {
   static late Set<String> internalZoomIds;
   static late Set<String> teleOk;
   static late List<Camera> allCameras;
+  static late Set<String> dslrMountIds;
+  static late Set<String> gimbalIds;
 
   static Map<String, dynamic> _e(String group, String name) =>
       (enums[group]?[name] as Map<String, dynamic>?) ?? const <String, dynamic>{};
@@ -604,6 +606,8 @@ class GearData {
         .map((k, v) => MapEntry(k, Mount.from((v as Map).cast<String, dynamic>())));
     Meta.internalZoomIds = ((j['internalZoomIds'] as List).cast<String>()).toSet();
     Meta.teleOk = ((j['teleCompatibleLensIds'] as List).cast<String>()).toSet();
+    Meta.dslrMountIds = ((j['dslrMountIds'] as List?)?.cast<String>() ?? const <String>[]).toSet();
+    Meta.gimbalIds = ((j['gimbalIds'] as List?)?.cast<String>() ?? const <String>[]).toSet();
 
     final cameras = (j['cameras'] as List)
         .map((e) => Camera.from((e as Map).cast<String, dynamic>()))

@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../app.dart';
+import '../filters.dart';
 import '../models.dart';
+import '../repo.dart';
 import 'detail.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// 器材库：机身 / 镜头两个页签，支持搜索与品牌筛选。
+/// 器材库：机身 / 镜头两个页签，带原版那套筛选面板。
 /// [pickCamera] / [pickLens] 为 true 时用于选择器，点击即返回。
 class LibraryPage extends StatefulWidget {
   final bool pickCamera;
   final bool pickLens;
   final int initialTab;
   final String? initialBrand;
+  final bool initialFilterOpen;
 
   const LibraryPage({
     super.key,
@@ -20,6 +23,7 @@ class LibraryPage extends StatefulWidget {
     this.pickLens = false,
     this.initialTab = 0,
     this.initialBrand,
+    this.initialFilterOpen = false,
   });
 
   @override
@@ -29,15 +33,24 @@ class LibraryPage extends StatefulWidget {
 class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStateMixin {
   late final TabController _tabs;
   final _search = TextEditingController();
+  final _lensFilter = LensFilter();
+  final _camFilter = CameraFilter();
+
   String _query = '';
-  String? _brand;
+  late bool _filterOpen = widget.initialFilterOpen;
 
   @override
   void initState() {
     super.initState();
-    _brand = widget.initialBrand;
+    if (widget.initialBrand != null) {
+      if (widget.initialTab == 0) {
+        _camFilter.brands.add(widget.initialBrand!);
+      } else {
+        _lensFilter.brand = widget.initialBrand;
+      }
+    }
     _tabs = TabController(length: 2, vsync: this, initialIndex: widget.initialTab);
-    _tabs.addListener(() => setState(() => _brand = null));
+    _tabs.addListener(() => setState(() {}));
     _search.addListener(() => setState(() => _query = _search.text));
   }
 
@@ -56,11 +69,16 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
     final app = AppScope.of(context);
     final repo = app.repo;
 
-    final brands = _isCameraTab ? repo.cameraBrands() : repo.lensBrands();
-    if (_brand != null && !brands.contains(_brand)) _brand = null;
+    final cameras = _isCameraTab
+        ? repo.cameras(query: _query).where(_camFilter.matches).toList()
+        : const <Camera>[];
+    final lenses = _isCameraTab
+        ? const <Lens>[]
+        : repo.lenses(query: _query).where(_lensFilter.matches).toList();
 
-    final cameras = _isCameraTab ? repo.cameras(query: _query, brand: _brand) : const <Camera>[];
-    final lenses = _isCameraTab ? const <Lens>[] : repo.lenses(query: _query, brand: _brand);
+    final isFilterActive = _isCameraTab ? _camFilter.isActive : _lensFilter.isActive;
+    final summary = _isCameraTab ? _camFilter.summary : _lensFilter.summary;
+    final count = _isCameraTab ? cameras.length : lenses.length;
 
     return Scaffold(
       backgroundColor: p.bg,
@@ -111,8 +129,25 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
               ),
             ),
           ),
-          BrandRow(brands: brands, selected: _brand, onSelect: (b) => setState(() => _brand = b)),
-          const SizedBox(height: 6),
+          _FilterBar(
+            open: _filterOpen,
+            active: isFilterActive,
+            summary: summary,
+            count: count,
+            isCamera: _isCameraTab,
+            onToggle: () => setState(() => _filterOpen = !_filterOpen),
+            onReset: () => setState(() {
+              _isCameraTab ? _camFilter.reset() : _lensFilter.reset();
+            }),
+          ),
+          if (_filterOpen)
+            _FilterPanel(
+              isCamera: _isCameraTab,
+              lensFilter: _lensFilter,
+              camFilter: _camFilter,
+              repo: repo,
+              onChanged: () => setState(() {}),
+            ),
           Expanded(
             child: Builder(builder: (ctx) {
               final entries = _buildEntries(app, cameras, lenses);
@@ -186,6 +221,242 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
   }
 }
 
+/// 筛选条：筛选按钮 + 已选摘要 + 当前数量
+class _FilterBar extends StatelessWidget {
+  final bool open;
+  final bool active;
+  final List<String> summary;
+  final int count;
+  final bool isCamera;
+  final VoidCallback onToggle;
+  final VoidCallback onReset;
+
+  const _FilterBar({
+    required this.open,
+    required this.active,
+    required this.summary,
+    required this.count,
+    required this.isCamera,
+    required this.onToggle,
+    required this.onReset,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: onToggle,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: active ? p.accentSoft : p.card,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: active ? p.accent : p.line),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.tune, size: 15,
+                      color: active ? p.accentDeep : p.textMid),
+                  const SizedBox(width: 5),
+                  Text('筛选',
+                      style: TextStyle(
+                          fontSize: 13,
+                          color: active ? p.accentDeep : p.textMid,
+                          fontWeight: active ? FontWeight.w600 : FontWeight.w400)),
+                  Icon(open ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      size: 16, color: active ? p.accentDeep : p.textLo),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              summary.isEmpty ? '共 $count ${isCamera ? '台' : '支'}' : summary.join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: p.textLo),
+            ),
+          ),
+          if (active)
+            GestureDetector(
+              onTap: onReset,
+              child: Text('重置', style: TextStyle(fontSize: 12.5, color: p.accent)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterPanel extends StatelessWidget {
+  final bool isCamera;
+  final LensFilter lensFilter;
+  final CameraFilter camFilter;
+  final GearRepository repo;
+  final VoidCallback onChanged;
+
+  const _FilterPanel({
+    required this.isCamera,
+    required this.lensFilter,
+    required this.camFilter,
+    required this.repo,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppTheme.of(context);
+    final sections = <Widget>[];
+
+    void section(String title, List<Widget> chips) {
+      sections.add(Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: TextStyle(fontSize: 12, color: p.textLo)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 7, runSpacing: 7, children: chips),
+          ],
+        ),
+      ));
+    }
+
+    Widget chip(String label, bool on, VoidCallback onTap) => GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+            decoration: BoxDecoration(
+              color: on ? p.accentSoft : p.card2,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: on ? p.accent : p.line),
+            ),
+            child: Text(label,
+                style: TextStyle(
+                    fontSize: 12,
+                    color: on ? p.accentDeep : p.textMid,
+                    fontWeight: on ? FontWeight.w600 : FontWeight.w400)),
+          ),
+        );
+
+    if (isCamera) {
+      final brands = repo.cameraBrands();
+      final mounts = repo.data.mounts.keys.toList();
+      section('品牌', [
+        for (final b in brands)
+          chip(Meta.brandCn(b), camFilter.brands.contains(b), () {
+            camFilter.brands.contains(b) ? camFilter.brands.remove(b) : camFilter.brands.add(b);
+            onChanged();
+          })
+      ]);
+      section('价格', [
+        for (final k in FilterOptions.priceBands)
+          chip(Meta.cn('PriceBand', k), camFilter.prices.contains(k), () {
+            camFilter.prices.contains(k) ? camFilter.prices.remove(k) : camFilter.prices.add(k);
+            onChanged();
+          })
+      ]);
+      section('产品类型', [
+        for (final k in FilterOptions.bodyKinds)
+          chip(Meta.cn('BodyKind', k), camFilter.bodyKinds.contains(k), () {
+            camFilter.bodyKinds.contains(k)
+                ? camFilter.bodyKinds.remove(k)
+                : camFilter.bodyKinds.add(k);
+            onChanged();
+          })
+      ]);
+      section('传感器尺寸', [
+        for (final s in FilterOptions.sensorOrder)
+          chip(Meta.sensorCn(s), camFilter.sensors.contains(s), () {
+            camFilter.sensors.contains(s) ? camFilter.sensors.remove(s) : camFilter.sensors.add(s);
+            onChanged();
+          })
+      ]);
+      section('有效像素', [
+        for (final k in FilterOptions.pixelBands)
+          chip(Meta.cn('PixelBand', k), camFilter.bands.contains(k), () {
+            camFilter.bands.contains(k) ? camFilter.bands.remove(k) : camFilter.bands.add(k);
+            onChanged();
+          })
+      ]);
+      section('镜头卡口', [
+        for (final m in mounts)
+          chip(Meta.mounts[m]?.cn ?? m, camFilter.mounts.contains(m), () {
+            camFilter.mounts.contains(m) ? camFilter.mounts.remove(m) : camFilter.mounts.add(m);
+            onChanged();
+          })
+      ]);
+    } else {
+      final brands = repo.lensBrands();
+      final mounts = repo.data.mounts.keys.toList();
+      section('镜头类型', [
+        for (final k in FilterOptions.lensKinds)
+          chip(Meta.cn('LensKind', k), lensFilter.kind == k, () {
+            lensFilter.kind = k;
+            onChanged();
+          })
+      ]);
+      section('对焦方式', [
+        for (final k in FilterOptions.focusModes)
+          chip(Meta.cn('FocusMode', k), lensFilter.focus == k, () {
+            lensFilter.focus = k;
+            onChanged();
+          })
+      ]);
+      section('焦段', [
+        for (final k in FilterOptions.focalBands)
+          chip(Meta.cn('FocalBand', k), lensFilter.band == k, () {
+            lensFilter.band = lensFilter.band == k ? null : k;
+            onChanged();
+          })
+      ]);
+      section('画幅类型', [
+        for (final s in FilterOptions.sensorOrder)
+          chip(Meta.sensorCn(s), lensFilter.coverage == s, () {
+            lensFilter.coverage = lensFilter.coverage == s ? null : s;
+            onChanged();
+          })
+      ]);
+      section('卡口', [
+        for (final m in mounts)
+          chip(Meta.mounts[m]?.cn ?? m, lensFilter.mounts.contains(m), () {
+            lensFilter.toggleMount(m);
+            onChanged();
+          })
+      ]);
+      section('品牌', [
+        for (final b in brands)
+          chip(Meta.brandCn(b), lensFilter.brand == b, () {
+            lensFilter.brand = lensFilter.brand == b ? null : b;
+            onChanged();
+          })
+      ]);
+    }
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+      decoration: BoxDecoration(
+        color: p.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.line),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.42),
+        child: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: sections),
+        ),
+      ),
+    );
+  }
+}
+
 class _CameraTile extends StatelessWidget {
   final Camera camera;
   final VoidCallback onTap;
@@ -255,8 +526,7 @@ class _LensTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Pill(lens.resolvingLabel,
-              color: p.accentDeep, bg: p.accentSoft, size: 11),
+          Pill(lens.resolvingLabel, color: p.accentDeep, bg: p.accentSoft, size: 11),
         ],
       ),
     );

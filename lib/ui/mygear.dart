@@ -32,7 +32,7 @@ class _MyGearPageState extends State<MyGearPage> with SingleTickerProviderStateM
     return Scaffold(
       backgroundColor: p.bg,
       appBar: AppBar(
-        title: const Text('我的', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        title: const Text('我的器材', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         actions: [
           IconButton(
             tooltip: '适配避坑指南',
