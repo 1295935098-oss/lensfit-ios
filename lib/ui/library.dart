@@ -16,6 +16,8 @@ class LibraryPage extends StatefulWidget {
   final int initialTab;
   final String? initialBrand;
   final bool initialFilterOpen;
+  final String? initialQuery;
+  final bool autofocusSearch;
 
   const LibraryPage({
     super.key,
@@ -24,6 +26,8 @@ class LibraryPage extends StatefulWidget {
     this.initialTab = 0,
     this.initialBrand,
     this.initialFilterOpen = false,
+    this.initialQuery,
+    this.autofocusSearch = false,
   });
 
   @override
@@ -48,6 +52,10 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
       } else {
         _lensFilter.brand = widget.initialBrand;
       }
+    }
+    if (widget.initialQuery != null) {
+      _query = widget.initialQuery!;
+      _search.text = widget.initialQuery!;
     }
     _tabs = TabController(length: 2, vsync: this, initialIndex: widget.initialTab);
     _tabs.addListener(() => setState(() {}));
@@ -100,6 +108,7 @@ class _LibraryPageState extends State<LibraryPage> with SingleTickerProviderStat
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
             child: TextField(
               controller: _search,
+              autofocus: widget.autofocusSearch,
               style: TextStyle(fontSize: 14, color: p.textHi),
               decoration: InputDecoration(
                 hintText: _isCameraTab ? '搜机身型号，如 A7M4、R5' : '搜镜头，如 24-70、50 1.8',

@@ -98,12 +98,14 @@ class _ComparePageState extends State<ComparePage> {
           const SizedBox(height: 8),
           if (series.length == 2) ...[
             Center(child: RadarChart(series: series, size: 320, colors: [p.accent, p.good])),
-            Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 16,
+                runSpacing: 6,
                 children: [
                   _legendDot(p, p.accent, aName ?? 'A'),
-                  const SizedBox(width: 16),
                   _legendDot(p, p.good, bName ?? 'B'),
                 ],
               ),
@@ -218,7 +220,12 @@ class _ComparePageState extends State<ComparePage> {
         children: [
           Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
           const SizedBox(width: 5),
-          Text(label, maxLines: 1, style: TextStyle(fontSize: 11, color: p.textMid)),
+          Flexible(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, color: p.textMid)),
+          ),
         ],
       );
 

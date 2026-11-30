@@ -9,7 +9,8 @@ import 'theme.dart';
 import 'widgets.dart';
 
 class ScenePage extends StatefulWidget {
-  const ScenePage({super.key});
+  final List<String>? initialScenes;
+  const ScenePage({super.key, this.initialScenes});
 
   @override
   State<ScenePage> createState() => _ScenePageState();
@@ -23,7 +24,12 @@ class _ScenePageState extends State<ScenePage> {
   @override
   void initState() {
     super.initState();
-    if (_scenes.isNotEmpty) _selected.add(_scenes.first.key);
+    final preset = widget.initialScenes;
+    if (preset != null && preset.isNotEmpty) {
+      _selected.addAll(preset.where((k) => _scenes.any((s) => s.key == k)));
+    } else if (_scenes.isNotEmpty) {
+      _selected.add(_scenes.first.key);
+    }
   }
 
   @override

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lensfit/app.dart';
 import 'package:lensfit/main.dart';
 import 'package:lensfit/repo.dart';
-import 'package:lensfit/ui/widgets.dart';
+import 'package:lensfit/ui/compare_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -23,7 +23,7 @@ void main() {
     state = AppState(repo: repo, store: store);
   });
 
-  testWidgets('我的器材：摘要计数、分类页签、批量对比', (tester) async {
+  testWidgets('我的器材：摘要、分类 chip、批量对比', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -31,40 +31,36 @@ void main() {
     await tester.pumpWidget(LensFitApp(state: state));
     await tester.pump(const Duration(milliseconds: 200));
 
-    // 进入「我的器材」
-    await tester.tap(find.descendant(
-        of: find.byType(NavigationBar), matching: find.text('我的器材')));
-    await tester.pump(const Duration(milliseconds: 200));
+    // 切到「我的器材」
+    await tester.tap(find.text('我的器材'));
+    await tester.pump(const Duration(milliseconds: 250));
 
-    // 摘要卡与计数
+    // 摘要卡
     expect(find.text('我的设备清单'), findsOneWidget);
-    expect(find.text('机身 1'), findsWidgets);
-    expect(find.text('镜头 2'), findsWidgets);
-    expect(find.text('配件 1'), findsWidgets);
+    expect(find.textContaining('机身 ×1'), findsOneWidget);
+    expect(find.textContaining('镜头 ×2'), findsOneWidget);
+    expect(find.textContaining('配件 ×1'), findsOneWidget);
 
-    // 页签可横向滚动，先把「镜头」滚进可视区
-    await tester.drag(find.byType(TabBar), const Offset(-260, 0));
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.widgetWithText(Tab, '镜头 2'));
-    await tester.pump(const Duration(milliseconds: 200));
+    // 点摘要里的「镜头 ×2」切到镜头分类（同时也是摘要可点击的验证）
+    await tester.tap(find.textContaining('镜头 ×2'));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('FE 24-70mm F2.8 GM II'), findsOneWidget);
 
-    // 管理 → 勾选两支镜头
+    // 管理 → 勾两件
     await tester.tap(find.text('管理'));
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.text('FE 24-70mm F2.8 GM II'));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 120));
     await tester.tap(find.text('FE 12-24mm F4 G'));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('已选 2 项'), findsOneWidget);
 
-    expect(find.text('已选 2'), findsOneWidget);
-
-    // 开始对比
-    await tester.tap(find.widgetWithText(GradientButton, '对比'));
+    // 批量对比 → 对比页
+    await tester.tap(find.text('批量对比'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('开始对比'), findsNothing);
-    // 对比页出现（雷达图 + 规格表）
-    expect(find.text('对比'), findsWidgets);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.byType(ComparePage), findsOneWidget);
+    expect(tester.takeException(), isNull);
     expect(tester.takeException(), isNull);
   });
 }

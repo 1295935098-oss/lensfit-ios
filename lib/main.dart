@@ -57,40 +57,67 @@ class _RootShellState extends State<RootShell> {
 
   static const _pages = [HomePage(), LibraryPage(), ComparePage(), MyGearPage()];
 
+  static const _items = [
+    (Icons.home_outlined, Icons.home, '首页'),
+    (Icons.grid_view_outlined, Icons.grid_view, '器材库'),
+    (Icons.swap_horiz, Icons.swap_horiz, '对比'),
+    (Icons.camera_outlined, Icons.camera, '我的器材'),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final p = AppTheme.of(context);
     return Scaffold(
+      backgroundColor: p.bg,
       body: IndexedStack(index: _index, children: _pages),
+      // 悬浮胶囊导航（对应原版 GlassBottomBar）
       bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: p.line)),
-        ),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          height: 64,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          backgroundColor: p.card,
-          indicatorColor: p.accentSoft,
-          destinations: const [
-            NavigationDestination(
-                icon: Icon(Icons.home_outlined, size: 22),
-                selectedIcon: Icon(Icons.home, size: 22),
-                label: '首页'),
-            NavigationDestination(
-                icon: Icon(Icons.grid_view_outlined, size: 22),
-                selectedIcon: Icon(Icons.grid_view, size: 22),
-                label: '器材库'),
-            NavigationDestination(
-                icon: Icon(Icons.compare_arrows, size: 22),
-                selectedIcon: Icon(Icons.compare_arrows, size: 22),
-                label: '对比'),
-            NavigationDestination(
-                icon: Icon(Icons.camera_outlined, size: 22),
-                selectedIcon: Icon(Icons.camera, size: 22),
-                label: '我的器材'),
-          ],
+        color: p.bg,
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        child: Container(
+          height: 62,
+          decoration: BoxDecoration(
+            color: p.dark ? const Color(0xF2121216) : p.card,
+            borderRadius: BorderRadius.circular(31),
+            border: Border.all(color: p.line),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: p.dark ? 0.45 : 0.08),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < _items.length; i++)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => setState(() => _index = i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          _index == i ? _items[i].$2 : _items[i].$1,
+                          size: 21,
+                          color: _index == i ? p.accent : p.textLo,
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          _items[i].$3,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: _index == i ? p.accent : p.textLo,
+                            fontWeight: _index == i ? FontWeight.w600 : FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

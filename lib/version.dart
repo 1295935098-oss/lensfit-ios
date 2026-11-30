@@ -1,3 +1,3 @@
-/// App 版本，与 pubspec 的 version 保持一致（关于页展示用）
-const String appVersion = '2.0.39';
-const String appBuild = '239';
+/// App 版本，与 pubspec 的 version 保持一致
+const String appVersion = '2.0.40';
+const String appBuild = '240';
