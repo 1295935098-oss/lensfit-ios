@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../app.dart';
@@ -8,6 +10,7 @@ import 'brand_dir.dart';
 import 'compare_page.dart';
 import 'guide_page.dart';
 import 'library.dart';
+import 'reco_page.dart';
 import 'scene_page.dart';
 import 'theme.dart';
 
@@ -264,12 +267,16 @@ class _HomePageState extends State<HomePage> {
                   SizedBox(
                     width: w,
                     child: _RecoCard(
-                        label: '机身推荐', onTap: () => _openLibrary(tab: 0)),
+                        label: '机身推荐',
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => const RecoPage(cameraMode: true)))),
                   ),
                   SizedBox(
                     width: w,
                     child: _RecoCard(
-                        label: '镜头推荐', onTap: () => _openLibrary(tab: 1)),
+                        label: '镜头推荐',
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => const RecoPage(cameraMode: false)))),
                   ),
                   SizedBox(
                     width: w,
@@ -427,8 +434,8 @@ class _RecoCard extends StatelessWidget {
           children: [
             // 镜头光环图形（原版是椭圆镜片插画）
             SizedBox(
-              width: 44,
-              height: 24,
+              width: 40,
+              height: 40,
               child: CustomPaint(painter: _LensRingPainter(p.accent, p.line)),
             ),
             const SizedBox(height: 8),
@@ -452,22 +459,25 @@ class _LensRingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = Offset(size.width / 2, size.height / 2);
-    final r = size.width / 2;
-    canvas.drawOval(
-      Rect.fromCenter(center: c, width: size.width, height: size.height),
+    final r = math.min(size.width, size.height) / 2;
+    // 同心圆（正圆，不再画扁椭圆）
+    canvas.drawCircle(
+      c,
+      r,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
         ..color = faint,
     );
-    canvas.drawOval(
-      Rect.fromCenter(center: c, width: size.width * 0.72, height: size.height * 0.72),
+    canvas.drawCircle(
+      c,
+      r * 0.68,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.4
-        ..color = ring.withValues(alpha: 0.75),
+        ..color = ring.withValues(alpha: 0.8),
     );
-    canvas.drawCircle(c, 2.6, Paint()..color = ring);
+    canvas.drawCircle(c, r * 0.22, Paint()..color = ring);
   }
 
   @override

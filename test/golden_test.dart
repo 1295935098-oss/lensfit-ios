@@ -17,6 +17,7 @@ import 'package:lensfit/ui/guide_page.dart';
 import 'package:lensfit/ui/home.dart';
 import 'package:lensfit/ui/library.dart';
 import 'package:lensfit/ui/mygear.dart';
+import 'package:lensfit/ui/reco_page.dart';
 import 'package:lensfit/ui/scene_page.dart';
 import 'package:lensfit/ui/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -132,6 +133,10 @@ void main() {
 
   testWidgets('关于', (tester) async {
     await shot(tester, const AboutPage(), 'about');
+  });
+
+  testWidgets('镜头推荐', (tester) async {
+    await shot(tester, const RecoPage(cameraMode: false), 'reco_lens');
   });
 
   testWidgets('首页（窄屏 320pt）', (tester) async {
