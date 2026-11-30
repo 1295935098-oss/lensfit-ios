@@ -11,19 +11,29 @@ import 'widgets.dart';
 class ComparePage extends StatefulWidget {
   final Lens? initialA;
   final Lens? initialB;
+  final Camera? initialCamA;
+  final Camera? initialCamB;
+  final bool initialLensMode;
 
-  const ComparePage({super.key, this.initialA, this.initialB});
+  const ComparePage({
+    super.key,
+    this.initialA,
+    this.initialB,
+    this.initialCamA,
+    this.initialCamB,
+    this.initialLensMode = true,
+  });
 
   @override
   State<ComparePage> createState() => _ComparePageState();
 }
 
 class _ComparePageState extends State<ComparePage> {
-  bool _lensMode = true;
+  late bool _lensMode = widget.initialLensMode;
   late Lens? _lensA = widget.initialA;
   late Lens? _lensB = widget.initialB;
-  Camera? _camA;
-  Camera? _camB;
+  late Camera? _camA = widget.initialCamA;
+  late Camera? _camB = widget.initialCamB;
 
   Future<void> _pick(BuildContext context, bool isA) async {
     if (_lensMode) {

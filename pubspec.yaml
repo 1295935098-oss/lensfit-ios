@@ -1,7 +1,7 @@
 name: lensfit
 description: "镜配 iOS 版 —— 机身/镜头适配计算"
 publish_to: 'none'
-version: 2.0.38+238
+version: 2.0.39+239
 
 environment:
   sdk: ^3.14.0

@@ -213,7 +213,7 @@ class HomePage extends StatelessWidget {
           if (app.myCameras.isNotEmpty) ...[
             const SectionHeader(title: '我的机身'),
             SizedBox(
-              height: 92,
+              height: 106,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: app.myCameras.length,
@@ -253,7 +253,7 @@ class HomePage extends StatelessWidget {
           if (app.myLenses.isNotEmpty) ...[
             const SectionHeader(title: '我的镜头'),
             SizedBox(
-              height: 92,
+              height: 106,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: app.myLenses.length,
