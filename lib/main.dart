@@ -36,6 +36,12 @@ class LensFitApp extends StatelessWidget {
               title: '镜配',
               debugShowCheckedModeBanner: false,
               theme: buildTheme(palette),
+              // 限制系统字号放大倍数，避免固定高度卡片被撑变形
+              builder: (context, child) => MediaQuery.withClampedTextScaling(
+                minScaleFactor: 0.9,
+                maxScaleFactor: 1.2,
+                child: child ?? const SizedBox.shrink(),
+              ),
               home: const RootShell(),
             ),
           );

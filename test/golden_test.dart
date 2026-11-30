@@ -71,8 +71,8 @@ void main() {
     state = AppState(repo: repo, store: store);
   });
 
-  Future<void> shot(WidgetTester tester, Widget screen, String name) async {
-    tester.view.physicalSize = const Size(1170, 2532);
+  Future<void> shot(WidgetTester tester, Widget screen, String name, {Size size = const Size(1170, 2532)}) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_wrap(state, screen));
@@ -132,6 +132,14 @@ void main() {
 
   testWidgets('关于', (tester) async {
     await shot(tester, const AboutPage(), 'about');
+  });
+
+  testWidgets('首页（窄屏 320pt）', (tester) async {
+    await shot(tester, const HomePage(), 'home_narrow', size: const Size(960, 1707));
+  });
+
+  testWidgets('我的器材（窄屏 320pt）', (tester) async {
+    await shot(tester, const MyGearPage(), 'mygear_narrow', size: const Size(960, 1707));
   });
 
   testWidgets('选择器（我的置顶）', (tester) async {
